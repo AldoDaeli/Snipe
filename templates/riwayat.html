@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Riwayat{% endblock %}
+
+{% macro link_filter(v, label) -%}
+  <a href="{{ url_for('riwayat', vonis=v, q=q or None) }}" class="filter-pill pill-lift {% if vonis == v %}active{% endif %}"
+     {% if vonis == v %}aria-current="true"{% endif %}>{{ label }}</a>
+{%- endmacro %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+  <div>
+    <span class="tag">記録 ・ RIWAYAT</span>
+    <h1 class="page-title mb-0">Riwayat <mark class="stabilo">bidikan</mark></h1>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{{ url_for('riwayat_csv', vonis=vonis, q=q or None) }}" class="pill-btn pill-lift">Unduh CSV <span class="arrow-btn arrow-sm"><i class="bi bi-download"></i></span></a>
+    <a href="{{ url_for('blocklist') }}" class="pill-btn pill-lift">blocklist.txt <span class="arrow-btn arrow-sm"><i class="bi bi-download"></i></span></a>
+  </div>
+</div>
+
+<div class="d-flex flex-wrap gap-2 mb-4">
+  {{ link_filter(None, 'Semua') }}
+  {{ link_filter('berbahaya', 'Berbahaya') }}
+  {{ link_filter('mencurigakan', 'Mencurigakan') }}
+  {{ link_filter('aman', 'Aman') }}
+</div>
+
+{% if q %}<p class="small text-body-secondary">Hasil pencarian "<span class="font-mono">{{ q }}</span>": {{ total }} data. <a href="{{ url_for('riwayat', vonis=vonis) }}">Hapus pencarian</a></p>{% endif %}
+
+<section class="glass-soft section-card">
+  {% if rows %}
+  <div class="table-responsive">
+    <table class="table snipe-table align-middle mb-0">
+      <thead><tr><th scope="col">Indikator</th><th scope="col">Jenis</th><th scope="col">Skor</th><th scope="col">Vonis</th><th scope="col">Waktu</th><th scope="col"><span class="visually-hidden">Aksi</span></th></tr></thead>
+      <tbody>
+      {% for r in rows %}
+        <tr>
+          <th scope="row" class="font-mono fw-medium text-break">{{ r.ioc_value | truncate(60, true) }}</th>
+          <td>{{ r.ioc_type | upper }}</td>
+          <td class="fw-bold">{{ r.score }}</td>
+          <td><span class="badge-v v-{{ r.verdict }}">{{ LABEL[r.verdict] }}</span></td>
+          <td class="text-body-secondary text-nowrap">{{ r.created_at | waktu_lalu }}</td>
+          <td><a href="{{ url_for('hasil', check_id=r.id) }}" class="row-link">Lihat <span class="arrow-btn arrow-xs"><i class="bi bi-arrow-up-right"></i></span></a></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="mb-0 text-body-secondary">Belum ada data{% if vonis or q %} yang cocok dengan filter ini{% endif %}.</p>
+  {% endif %}
+</section>
+
+{% if pages > 1 %}
+<nav class="d-flex justify-content-center gap-2 mt-4" aria-label="Halaman">
+  {% if hal > 1 %}<a class="filter-pill" href="{{ url_for('riwayat', vonis=vonis, q=q or None, hal=hal-1) }}"><i class="bi bi-chevron-left"></i> Sebelumnya</a>{% endif %}
+  <span class="filter-pill active">{{ hal }} / {{ pages }}</span>
+  {% if hal < pages %}<a class="filter-pill" href="{{ url_for('riwayat', vonis=vonis, q=q or None, hal=hal+1) }}">Berikutnya <i class="bi bi-chevron-right"></i></a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}
