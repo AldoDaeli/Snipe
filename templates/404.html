@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Tidak ditemukan{% endblock %}
+{% block content %}
+<div class="py-5 d-flex flex-column align-items-start gap-3">
+  <span class="tag">404 ・ 迷子</span>
+  <h1 class="page-title mb-0">Target nggak ketemu</h1>
+  <p class="lead-text mb-0">Halaman atau hasil yang kamu cari nggak ada.</p>
+  <a href="{{ url_for('cek') }}" class="pill-btn pill-lift">Balik ke Cek <span class="arrow-btn arrow-sm"><i class="bi bi-arrow-up-right"></i></span></a>
+</div>
+{% endblock %}
