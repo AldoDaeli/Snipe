@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Cek{% endblock %}
+
+{% block content %}
+<div class="row g-4 align-items-center">
+  <section id="cek" class="col-lg-7 d-flex flex-column gap-3">
+    <span class="tag">狙撃 ・ THREAT INTEL</span>
+    <h1 class="hero-title">
+      Bidik<br>
+      <span class="ps-5 ms-lg-4"><mark class="stabilo">ancaman</mark> <span class="text-red">狙</span></span><br>
+      <span class="ps-4">sebelum kena</span>
+    </h1>
+    <p class="lead-text">Tempel IP, domain, URL, atau hash. SNIPE ngecek ke banyak sumber sekaligus dan kasih satu vonis.</p>
+
+    <form action="{{ url_for('jalankan_cek') }}" method="post" class="check-pill pill-lift">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label for="ioc" class="visually-hidden">Indikator</label>
+      <input id="ioc" name="ioc" type="text" class="font-mono" required maxlength="2048" autocomplete="off"
+             placeholder="8.8.8.8, example.com, URL, atau hash" value="{{ prefill }}">
+      <button type="submit" class="arrow-btn arrow-lg" aria-label="Cek sekarang"><i class="bi bi-arrow-up-right"></i></button>
+    </form>
+
+    <div class="d-flex flex-wrap gap-2">
+      <span class="chip">IP · domain · URL · hash</span>
+      <span class="chip">AbuseIPDB · VirusTotal · OTX · abuse.ch</span>
+      <span class="chip">Cache 24 jam</span>
+    </div>
+  </section>
+
+  <div class="col-lg-5">
+    <div class="char-wrap mx-auto">
+      <span class="char-dot char-dot-yellow" aria-hidden="true"></span>
+      <span class="char-dot char-dot-blue" aria-hidden="true"></span>
+      {% if KARAKTER %}
+        <img src="{{ url_for('static', filename='img/karakter.png') }}" alt="" class="char-img">
+      {% else %}
+        <div class="char-slot"><span>Taruh gambar di<br><code>static/img/karakter.png</code></span></div>
+      {% endif %}
+      <span class="corner tl" aria-hidden="true"></span><span class="corner tr" aria-hidden="true"></span>
+      <span class="corner bl" aria-hidden="true"></span><span class="corner br" aria-hidden="true"></span>
+      <span class="char-vertical" aria-hidden="true">脅威インテル</span>
+      {% if terakhir %}
+      <div class="glass lock-tag">
+        <span class="lock-dot" aria-hidden="true"></span>
+        <div class="d-flex flex-column">
+          <span class="lock-label">TARGET TERAKHIR</span>
+          <span class="font-mono small text-break">{{ terakhir.ioc_value | truncate(28, true) }}</span>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mt-2">
+  <div class="col-md-4">
+    {% if terakhir %}
+    <a href="{{ url_for('hasil', check_id=terakhir.id) }}" class="mini-card card-lift glass-soft d-flex flex-column gap-3 text-decoration-none h-100">
+      <span class="d-flex justify-content-between align-items-center fw-semibold">Cek terakhir <span class="arrow-btn arrow-sm"><i class="bi bi-arrow-up-right"></i></span></span>
+      <div class="d-flex align-items-center gap-3">
+        <span class="font-jp-display score-sm text-{{ 'red' if terakhir.verdict == 'berbahaya' else 'ink' }}">{{ terakhir.score }}</span>
+        <div class="d-flex flex-column gap-1 min-w-0">
+          <span class="font-mono small text-break">{{ terakhir.ioc_value | truncate(34, true) }}</span>
+          <span class="badge-v v-{{ terakhir.verdict }}">{{ LABEL[terakhir.verdict] }}</span>
+        </div>
+      </div>
+      <div class="score-bar" aria-hidden="true"><span style="width: {{ terakhir.score }}%"></span></div>
+    </a>
+    {% else %}
+    <div class="mini-card glass-soft h-100 d-flex flex-column gap-2">
+      <span class="fw-semibold">Cek terakhir</span>
+      <span class="text-body-secondary small">Belum ada pengecekan. Coba tempel IP di atas.</span>
+    </div>
+    {% endif %}
+  </div>
+  <div class="col-6 col-md-4">
+    <a href="{{ url_for('riwayat') }}" class="mini-card card-lift bg-white d-flex justify-content-between align-items-end text-decoration-none h-100">
+      <div class="d-flex flex-column gap-1"><span class="font-jp-display fs-3">{{ stats.total }}</span><span class="small text-body-secondary">Dicek hari ini</span></div>
+      <span class="arrow-btn"><i class="bi bi-arrow-up-right"></i></span>
+    </a>
+  </div>
+  <div class="col-6 col-md-4">
+    <a href="{{ url_for('riwayat', vonis='berbahaya') }}" class="mini-card card-lift bg-white d-flex justify-content-between align-items-end text-decoration-none h-100">
+      <div class="d-flex flex-column gap-1"><span class="font-jp-display fs-3 text-red">{{ stats.berbahaya }}</span><span class="small text-body-secondary">Berbahaya</span></div>
+      <span class="arrow-btn"><i class="bi bi-arrow-up-right"></i></span>
+    </a>
+  </div>
+</div>
+{% endblock %}
+
+{% block after_shell %}
+<div class="ribbon" aria-hidden="true">ABUSEIPDB ✦ VIRUSTOTAL ✦ ALIENVAULT OTX ✦ URLHAUS ✦ MALWAREBAZAAR ✦ ABUSEIPDB ✦ VIRUSTOTAL ✦ ALIENVAULT OTX</div>
+
+<section id="feed" class="glass section-card">
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+    <div><span class="tag">速報</span><h2 class="section-title mb-0">Feed ancaman</h2></div>
+    <span class="small fw-semibold text-body-secondary">Dari URLhaus, diperbarui tiap jam</span>
+  </div>
+  {% if feed %}
+  <div class="row g-3">
+    {% for f in feed %}
+    <div class="col-md-6 col-xl-4">
+      <div class="feed-item card-lift h-100">
+        <span class="font-mono small text-break">{{ f.url | defang }}</span>
+        <div class="d-flex justify-content-between align-items-center gap-2">
+          <span class="small fw-bold text-red">{{ f.threat | replace('_', ' ') }}</span>
+          <a href="{{ url_for('cek', ioc=f.url) }}#cek" class="small fw-semibold">Cek <i class="bi bi-arrow-up-right"></i></a>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="text-body-secondary mb-0">Feed belum tersedia. Isi <code>ABUSECH_KEY</code> di file <code>.env</code> supaya feed URLhaus muncul.</p>
+  {% endif %}
+</section>
+{% endblock %}
