@@ -18,3 +18,11 @@ CREATE TABLE IF NOT EXISTS feed_cache (
     data        JSONB       NOT NULL,
     fetched_at  TIMESTAMPTZ NOT NULL
 );
+
+-- v2: riwayat per pengunjung dan alamat hasil yang tidak bisa ditebak
+ALTER TABLE checks ADD COLUMN IF NOT EXISTS owner TEXT;
+ALTER TABLE checks ADD COLUMN IF NOT EXISTS token TEXT;
+UPDATE checks SET token = replace(gen_random_uuid()::text, '-', '') WHERE token IS NULL;
+ALTER TABLE checks ALTER COLUMN token SET NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS checks_token_idx ON checks (token);
+CREATE INDEX IF NOT EXISTS checks_owner_idx ON checks (owner, created_at DESC);

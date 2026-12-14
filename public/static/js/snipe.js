@@ -18,3 +18,11 @@ document.querySelectorAll("[data-copy]").forEach((btn) => {
 document.querySelectorAll("[data-print]").forEach((btn) => {
   btn.addEventListener("click", () => window.print());
 });
+
+// Hormati pengaturan "kurangi animasi": video karakter tidak diputar otomatis
+if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  document.querySelectorAll("video[autoplay]").forEach((v) => {
+    v.removeAttribute("autoplay");
+    v.pause();
+  });
+}

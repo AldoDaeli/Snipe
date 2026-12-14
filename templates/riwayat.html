@@ -11,6 +11,7 @@
   <div>
     <span class="tag">記録 ・ RIWAYAT</span>
     <h1 class="page-title mb-0">Riwayat <mark class="stabilo">bidikan</mark></h1>
+    <p class="small text-body-secondary mb-0 mt-2">Hanya pengecekan dari browser ini yang tampil di sini.</p>
   </div>
   <div class="d-flex flex-wrap gap-2">
     <a href="{{ url_for('riwayat_csv', vonis=vonis, q=q or None) }}" class="pill-btn pill-lift">Unduh CSV <span class="arrow-btn arrow-sm"><i class="bi bi-download"></i></span></a>
@@ -40,7 +41,7 @@
           <td class="fw-bold">{{ r.score }}</td>
           <td><span class="badge-v v-{{ r.verdict }}">{{ LABEL[r.verdict] }}</span></td>
           <td class="text-body-secondary text-nowrap">{{ r.created_at | waktu_lalu }}</td>
-          <td><a href="{{ url_for('hasil', check_id=r.id) }}" class="row-link">Lihat <span class="arrow-btn arrow-xs"><i class="bi bi-arrow-up-right"></i></span></a></td>
+          <td><a href="{{ url_for('hasil', token=r.token) }}" class="row-link">Lihat <span class="arrow-btn arrow-xs"><i class="bi bi-arrow-up-right"></i></span></a></td>
         </tr>
       {% endfor %}
       </tbody>

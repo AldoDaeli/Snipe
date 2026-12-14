@@ -1,11 +1,14 @@
 import csv
 import io
 import os
+import re
+import secrets
+from datetime import timedelta
 from datetime import datetime, timezone
 from pathlib import Path
 
 from dotenv import load_dotenv
-from flask import Flask, Response, abort, flash, redirect, render_template, request, url_for
+from flask import Flask, Response, abort, flash, redirect, render_template, request, session, url_for
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 from flask_wtf.csrf import CSRFProtect
@@ -24,6 +27,7 @@ app.config["MAX_CONTENT_LENGTH"] = 16 * 1024
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SECURE"] = os.getenv("FLASK_ENV_PROD", "0") == "1"
+app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(days=365)
 
 if os.getenv("TRUST_PROXY", "0") == "1":
     # Aktifkan kalau di belakang reverse proxy (Render, Railway, Nginx), supaya IP pengunjung benar
@@ -37,9 +41,41 @@ limiter = Limiter(
 )
 db.init_app(app)
 
-KARAKTER = Path(app.static_folder, "img", "karakter.png").exists()
+# Gambar atau video karakter di public/static/img/.
+# Di Vercel, folder public/ disajikan CDN dan tidak ikut ke server Flask, jadi nama filenya
+# diisi lewat environment: KARAKTER=karakter.mp4 (atau karakter.png). KARAKTER=1 sama dengan karakter.png.
+KARAKTER_EXT = (".png", ".jpg", ".jpeg", ".webp", ".gif", ".mp4", ".webm")
+
+
+def _cari_karakter():
+    val = os.getenv("KARAKTER", "").strip()
+    if val == "1":
+        return "karakter.png"
+    if val and val != "0":
+        name = Path(val).name  # cegah path traversal
+        return name if name.lower().endswith(KARAKTER_EXT) else None
+    for ext in KARAKTER_EXT:  # di laptop: cari file yang ada
+        if Path(app.static_folder, "img", "karakter" + ext).exists():
+            return "karakter" + ext
+    return None
+
+
+KARAKTER = _cari_karakter()
+KARAKTER_VIDEO = bool(KARAKTER and KARAKTER.lower().endswith((".mp4", ".webm")))
+TOKEN_RE = re.compile(r"^[a-f0-9]{32}$")
 VERDICTS = ("berbahaya", "mencurigakan", "aman", "tidak_diketahui")
 PER_PAGE = 20
+
+
+# ---------- identitas pengunjung (tanpa login) ----------
+def visitor():
+    """ID acak per browser, disimpan di cookie sesi yang ditandatangani SECRET_KEY."""
+    vid = session.get("vid")
+    if not vid:
+        vid = secrets.token_urlsafe(24)
+        session["vid"] = vid
+        session.permanent = True
+    return vid
 
 
 # ---------- filter template ----------
@@ -70,6 +106,7 @@ def globals_():
         "LABEL": scoring.LABEL,
         "status_sumber": scoring.status_sumber,
         "KARAKTER": KARAKTER,
+        "KARAKTER_VIDEO": KARAKTER_VIDEO,
     }
 
 
@@ -106,8 +143,8 @@ def cek():
     return render_template(
         "cek.html",
         prefill=prefill,
-        stats=db.stats_today(),
-        terakhir=db.last_check(),
+        stats=db.stats_today(visitor()),
+        terakhir=db.last_check(visitor()),
         feed=_feed(),
         page="cek",
     )
@@ -127,14 +164,15 @@ def jalankan_cek():
         flash("Itu IP privat, lokal, atau alamat khusus, jadi nggak ada di database threat intel publik.", "error")
         return redirect(url_for("cek", ioc=value))
 
+    owner = visitor()
     cached = db.cached_result(ioc_type, value)
     if cached:
-        check_id = db.save_check(ioc_type, value, cached["score"], cached["verdict"], cached["results"], cached=True)
+        token = db.save_check(owner, ioc_type, value, cached["score"], cached["verdict"], cached["results"], cached=True)
     else:
         results = sources.lookup_all(ioc_type, value)
         score, verdict = scoring.nilai(results)
-        check_id = db.save_check(ioc_type, value, score, verdict, results)
-    return redirect(url_for("hasil", check_id=check_id))
+        token = db.save_check(owner, ioc_type, value, score, verdict, results)
+    return redirect(url_for("hasil", token=token))
 
 
 @app.errorhandler(429)
@@ -144,9 +182,12 @@ def terlalu_sering(_e):
 
 
 # ---------- halaman 2: Hasil ----------
-@app.get("/hasil/<int:check_id>")
-def hasil(check_id):
-    c = db.get_check(check_id)
+@app.get("/hasil/<token>")
+def hasil(token):
+    # Token 128-bit acak: tidak bisa ditebak, tapi tetap bisa dibagikan lewat link
+    if not TOKEN_RE.match(token):
+        abort(404)
+    c = db.get_check(token)
     if not c:
         abort(404)
     return render_template(
@@ -161,11 +202,11 @@ def hasil(check_id):
 
 @app.get("/hasil")
 def hasil_terakhir():
-    c = db.last_check()
+    c = db.last_check(visitor())
     if not c:
         flash("Belum ada hasil. Cek sesuatu dulu.", "info")
         return redirect(url_for("cek"))
-    return redirect(url_for("hasil", check_id=c["id"]))
+    return redirect(url_for("hasil", token=c["token"]))
 
 
 # ---------- halaman 3: Riwayat ----------
@@ -183,7 +224,7 @@ def riwayat():
         page = max(1, int(request.args.get("hal", 1)))
     except ValueError:
         page = 1
-    rows, total = db.history(verdict, q, page, PER_PAGE)
+    rows, total = db.history(visitor(), verdict, q, page, PER_PAGE)
     pages = max(1, -(-total // PER_PAGE))
     return render_template(
         "riwayat.html",
@@ -203,7 +244,7 @@ def riwayat_csv():
     buf = io.StringIO()
     w = csv.writer(buf)
     w.writerow(["waktu", "jenis", "indikator", "skor", "vonis"])
-    for r in db.history_all(verdict, q):
+    for r in db.history_all(visitor(), verdict, q):
         value = r["ioc_value"]
         if value[:1] in ("=", "+", "-", "@"):
             value = "'" + value  # cegah formula injection di Excel
@@ -217,7 +258,7 @@ def riwayat_csv():
 
 @app.get("/blocklist.txt")
 def blocklist():
-    rows = db.blocklist(30)
+    rows = db.blocklist(visitor(), 30)
     lines = [
         "# SNIPE blocklist",
         f"# dibuat {datetime.now(timezone.utc).isoformat(timespec='seconds')}",

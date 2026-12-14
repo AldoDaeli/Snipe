@@ -31,10 +31,14 @@
     <div class="char-wrap mx-auto">
       <span class="char-dot char-dot-yellow" aria-hidden="true"></span>
       <span class="char-dot char-dot-blue" aria-hidden="true"></span>
-      {% if KARAKTER %}
-        <img src="{{ url_for('static', filename='img/karakter.png') }}" alt="" class="char-img">
+      {% if KARAKTER and KARAKTER_VIDEO %}
+        <video class="char-img" autoplay muted loop playsinline preload="metadata" aria-hidden="true">
+          <source src="{{ url_for('static', filename='img/' ~ KARAKTER) }}" type="video/{{ 'webm' if KARAKTER.lower().endswith('.webm') else 'mp4' }}">
+        </video>
+      {% elif KARAKTER %}
+        <img src="{{ url_for('static', filename='img/' ~ KARAKTER) }}" alt="" class="char-img">
       {% else %}
-        <div class="char-slot"><span>Taruh gambar di<br><code>public/static/img/karakter.png</code></span></div>
+        <div class="char-slot"><span>Taruh gambar di<br><code>public/static/img/karakter.png</code><br>atau <code>karakter.mp4</code></span></div>
       {% endif %}
       <span class="corner tl" aria-hidden="true"></span><span class="corner tr" aria-hidden="true"></span>
       <span class="corner bl" aria-hidden="true"></span><span class="corner br" aria-hidden="true"></span>
@@ -55,7 +59,7 @@
 <div class="row g-3 mt-2">
   <div class="col-md-4">
     {% if terakhir %}
-    <a href="{{ url_for('hasil', check_id=terakhir.id) }}" class="mini-card card-lift glass-soft d-flex flex-column gap-3 text-decoration-none h-100">
+    <a href="{{ url_for('hasil', token=terakhir.token) }}" class="mini-card card-lift glass-soft d-flex flex-column gap-3 text-decoration-none h-100">
       <span class="d-flex justify-content-between align-items-center fw-semibold">Cek terakhir <span class="arrow-btn arrow-sm"><i class="bi bi-arrow-up-right"></i></span></span>
       <div class="d-flex align-items-center gap-3">
         <span class="font-jp-display score-sm text-{{ 'red' if terakhir.verdict == 'berbahaya' else 'ink' }}">{{ terakhir.score }}</span>
