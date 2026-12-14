@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Hasil {{ c.ioc_value | truncate(30, true) }}{% endblock %}
+
+{% block content %}
+{% set keliling = 490 %}
+{% set isi = (c.score / 100 * keliling) | round(1) %}
+{% set warna = {'berbahaya': '#C0261F', 'mencurigakan': '#E0A100', 'aman': '#1F5FA8', 'tidak_diketahui': '#8A8A94'}[c.verdict] %}
+<a href="{{ url_for('cek') }}" class="back-pill pill-lift mb-4 no-print"><i class="bi bi-chevron-left"></i> Cek target lain</a>
+
+<div class="d-flex flex-wrap align-items-center gap-4 mb-4">
+  <div class="ring">
+    <svg width="190" height="190" viewBox="0 0 190 190" aria-hidden="true">
+      <circle cx="95" cy="95" r="78" fill="#FFFFFF"></circle>
+      <circle cx="95" cy="95" r="78" fill="none" stroke="#EDEDF0" stroke-width="18"></circle>
+      <circle cx="95" cy="95" r="78" fill="none" stroke="{{ warna }}" stroke-width="18" stroke-linecap="round"
+              stroke-dasharray="{{ isi }} {{ keliling }}" transform="rotate(-90 95 95)"></circle>
+      <path d="M95 2v20M95 168v20M2 95h20M168 95h20" stroke="#151515" stroke-width="3" stroke-linecap="round"></path>
+    </svg>
+    <div class="ring-text">
+      <span class="font-jp-display ring-num" style="color: {{ warna }}">{{ c.score }}</span>
+      <span class="small fw-bold text-body-secondary">dari 100</span>
+    </div>
+  </div>
+
+  <div class="flex-grow-1 min-w-0 d-flex flex-column gap-2">
+    <span class="tag">判定 ・ HASIL</span>
+    <h1 class="font-mono ioc-title text-break mb-0">{{ c.ioc_value }}</h1>
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      <span class="stamp v-{{ c.verdict }}">{{ LABEL[c.verdict] | upper }}</span>
+      <span class="chip">{{ c.ioc_type | upper }}{% if hash_kind %} · {{ hash_kind | upper }}{% endif %}</span>
+      <span class="chip">Dicek {{ c.created_at | waktu_lalu | lower }}</span>
+      {% if c.cached %}<span class="chip">Dari cache</span>{% endif %}
+    </div>
+    <p class="lead-text mb-0">{{ ringkasan }}</p>
+  </div>
+</div>
+
+<div class="row g-4">
+  <section class="col-lg-7">
+    <div class="glass-soft section-card h-100">
+      <span class="tag">01 ・ 結果</span>
+      <h2 class="section-title">Per sumber</h2>
+      <div class="table-responsive">
+        <table class="table snipe-table align-middle mb-0">
+          <thead><tr><th scope="col">Sumber</th><th scope="col">Temuan</th><th scope="col">Status</th></tr></thead>
+          <tbody>
+          {% for r in c.results %}
+            <tr>
+              <th scope="row" class="fw-semibold">
+                {% if r.link %}<a href="{{ r.link }}" target="_blank" rel="noopener noreferrer">{{ r.name }} <i class="bi bi-box-arrow-up-right small"></i></a>{% else %}{{ r.name }}{% endif %}
+              </th>
+              <td>{{ r.detail }}</td>
+              <td>
+                {% if r.status == 'ok' %}
+                  {% set s = status_sumber(r.score) %}
+                  <span class="fw-bold text-v-{{ s }}">{{ LABEL[s] }}</span>
+                {% elif r.status == 'skip' %}
+                  <span class="text-body-secondary">Dilewati</span>
+                {% else %}
+                  <span class="text-body-secondary">Gagal</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="col-lg-5">
+    <div class="glass-soft section-card h-100">
+      <span class="tag">02 ・ 対応</span>
+      <h2 class="section-title">Langkah selanjutnya</h2>
+      <ol class="steps mb-0">
+        {% for l in aksi.langkah %}<li>{{ l }}</li>{% endfor %}
+      </ol>
+    </div>
+  </section>
+
+  {% if aksi.perintah %}
+  <section class="col-12">
+    <div class="glass-soft section-card">
+      <span class="tag">03 ・ 実行</span>
+      <h2 class="section-title">Perintah</h2>
+      <pre class="cmd" id="cmd-blokir">{{ aksi.perintah }}</pre>
+      {% if aksi.cari_log %}<pre class="cmd" id="cmd-log">{{ aksi.cari_log }}</pre>{% endif %}
+      <div class="d-flex flex-wrap gap-2 no-print">
+        <button type="button" class="pill-btn pill-lift" data-copy="#cmd-blokir">
+          <span data-copy-label>Salin perintah</span><span class="arrow-btn arrow-sm"><i class="bi bi-clipboard"></i></span>
+        </button>
+        {% if aksi.cari_log %}
+        <button type="button" class="pill-btn pill-lift" data-copy="#cmd-log"><span data-copy-label>Salin cari log</span></button>
+        {% endif %}
+        <a href="{{ url_for('blocklist') }}" class="pill-btn pill-lift">blocklist.txt</a>
+        <button type="button" class="pill-btn pill-lift" data-print>Unduh PDF</button>
+      </div>
+    </div>
+  </section>
+  {% else %}
+  <div class="col-12 no-print">
+    <button type="button" class="pill-btn pill-lift" data-print>Unduh PDF</button>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
