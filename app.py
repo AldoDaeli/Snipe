@@ -18,7 +18,7 @@ import ioc as iocmod  # noqa: E402
 import scoring  # noqa: E402
 import sources  # noqa: E402
 
-app = Flask(__name__)
+app = Flask(__name__, static_folder="public/static", static_url_path="/static")
 app.config["SECRET_KEY"] = os.environ["SECRET_KEY"]
 app.config["MAX_CONTENT_LENGTH"] = 16 * 1024
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
