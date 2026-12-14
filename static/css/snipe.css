@@ -1,0 +1,172 @@
+/* SNIPE — tema poster anime: abu terang, blob merah/kuning/biru, panel kaca */
+:root {
+  --ink: #151515;
+  --ink-2: #3A3A44;
+  --muted: #5C5C66;
+  --red: #C0261F;
+  --red-blob: #E94B45;
+  --yellow: #FFC53D;
+  --blue: #1F5FA8;
+  --blue-blob: #2F7FD8;
+  --paper: #E8E8EB;
+  --bs-body-font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --bs-body-color: var(--ink);
+  --bs-link-color-rgb: 21, 21, 21;
+  --bs-link-hover-color-rgb: 31, 95, 168;
+}
+
+html { overflow-x: clip; }
+body { background: var(--paper); color: var(--ink); min-height: 100vh; overflow-x: hidden; }
+a { color: var(--ink); }
+a:hover { color: var(--blue); }
+.min-w-0 { min-width: 0; }
+.font-jp-display { font-family: 'Shojumaru', serif; letter-spacing: .03em; }
+.font-mono { font-family: 'JetBrains Mono', monospace; }
+.text-red { color: var(--red) !important; }
+.text-ink { color: var(--ink) !important; }
+
+/* ---------- latar ---------- */
+.bg-art { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.blob { position: absolute; display: block; }
+.blob-red { top: -140px; left: -160px; width: 520px; height: 520px; background: var(--red-blob); border-radius: 46% 54% 60% 40% / 50% 42% 58% 50%; }
+.blob-yellow { top: 40px; right: -120px; width: 420px; height: 300px; background: var(--yellow); border-radius: 60% 40% 45% 55% / 55% 60% 40% 45%; }
+.blob-yellow-2 { bottom: 18%; left: -110px; width: 320px; height: 320px; background: var(--yellow); border-radius: 50%; }
+.blob-blue { bottom: -140px; right: -90px; width: 560px; height: 380px; background: var(--blue-blob); border-radius: 55% 45% 40% 60% / 60% 50% 50% 40%; }
+
+/* ---------- kaca ---------- */
+.glass {
+  background: rgba(255, 255, 255, .5);
+  border: 1.5px solid rgba(255, 255, 255, .95);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  box-shadow: 0 30px 70px rgba(21, 21, 21, .10);
+}
+.glass-soft { background: rgba(255, 255, 255, .62); border: 1px solid #fff; }
+.shell { border-radius: 40px; padding: 28px 32px 32px; }
+@media (max-width: 575.98px) { .shell { border-radius: 28px; padding: 20px; } }
+
+/* ---------- header ---------- */
+.brand { display: flex; align-items: baseline; gap: 10px; color: var(--ink); }
+.brand .font-jp-display { font-size: 30px; }
+.brand-kana { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 15px; font-weight: 700; color: var(--ink-2); }
+.search-pill { display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 18px; border-radius: 999px; background: rgba(255,255,255,.75); border: 1px solid #fff; }
+.search-pill input { border: 0; background: transparent; outline: none; width: 150px; font-size: 14px; }
+.round-btn { width: 46px; height: 46px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: rgba(255,255,255,.75); border: 1px solid #fff; color: var(--ink); font-size: 18px; }
+
+/* ---------- rail menu ---------- */
+.rail { display: flex; flex-direction: column; gap: 14px; flex: none; }
+.rail-btn {
+  width: 54px; height: 54px; border-radius: 50%; background: #fff; color: var(--ink);
+  display: flex; align-items: center; justify-content: center; font-size: 21px;
+  box-shadow: 0 6px 16px rgba(21,21,21,.08); transition: transform .2s ease;
+  position: relative; text-decoration: none;
+}
+.rail-btn:hover { transform: scale(1.08); color: var(--ink); }
+.rail-btn.active { background: var(--yellow); }
+.rail-label { position: absolute; left: 66px; white-space: nowrap; font-size: 13px; font-weight: 600; background: var(--ink); color: #fff; padding: 4px 10px; border-radius: 999px; opacity: 0; pointer-events: none; transition: opacity .15s; }
+.rail-btn:hover .rail-label, .rail-btn:focus-visible .rail-label { opacity: 1; }
+@media (max-width: 767.98px) {
+  .rail { flex-direction: row; }
+  .rail-label { display: none; }
+}
+
+/* ---------- tipografi ---------- */
+.tag { display: block; font-family: 'Shojumaru', serif; font-size: 12px; letter-spacing: .12em; color: var(--red); margin-bottom: 4px; }
+.hero-title { font-family: 'Shojumaru', serif; font-weight: 400; font-size: clamp(38px, 5.4vw, 60px); line-height: 1.12; margin: 0; }
+.page-title { font-family: 'Shojumaru', serif; font-weight: 400; font-size: clamp(32px, 4vw, 46px); line-height: 1.1; }
+.section-title { font-family: 'Shojumaru', serif; font-weight: 400; font-size: 24px; margin-bottom: 14px; }
+.lead-text { font-size: 16px; line-height: 1.6; color: var(--ink-2); max-width: 520px; }
+.stabilo { background: linear-gradient(180deg, transparent 58%, var(--yellow) 58%, var(--yellow) 90%, transparent 90%); padding: 0; color: inherit; }
+
+/* ---------- form cek ---------- */
+.check-pill { display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 22px; border-radius: 999px; background: #fff; max-width: 540px; }
+.check-pill input { flex: 1; min-width: 0; height: 44px; border: 0; outline: none; background: transparent; font-size: 16px; }
+.chip { padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.75); font-size: 12px; font-weight: 600; }
+
+/* ---------- tombol ---------- */
+.arrow-btn { width: 38px; height: 38px; flex: none; border-radius: 50%; background: var(--yellow); color: var(--ink); border: 0; display: inline-flex; align-items: center; justify-content: center; font-size: 16px; }
+.arrow-lg { width: 52px; height: 52px; font-size: 20px; cursor: pointer; }
+.arrow-sm { width: 32px; height: 32px; font-size: 14px; }
+.arrow-xs { width: 26px; height: 26px; font-size: 12px; }
+.pill-btn, .back-pill, .filter-pill {
+  min-height: 46px; padding: 0 20px; border: 0; border-radius: 999px; background: #fff; color: var(--ink);
+  font-weight: 600; font-size: 14px; display: inline-flex; align-items: center; gap: 12px; text-decoration: none; cursor: pointer;
+}
+.pill-btn:has(.arrow-btn) { padding-right: 8px; }
+.filter-pill.active { background: var(--ink); color: var(--yellow); }
+.pill-lift { box-shadow: 0 6px 16px rgba(21,21,21,.07); transition: transform .2s ease; }
+.pill-lift:hover { transform: translateY(-2px); }
+.row-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 600; font-size: 13px; text-decoration: none; }
+
+/* ---------- kartu ---------- */
+.mini-card { border-radius: 28px; padding: 20px; color: var(--ink); }
+.card-lift { box-shadow: 0 8px 24px rgba(21,21,21,.06); transition: transform .2s ease; }
+.card-lift:hover { transform: translateY(-3px); }
+.score-sm { font-size: 44px; line-height: 1; }
+.score-bar { height: 8px; border-radius: 999px; background: #EDEDF0; overflow: hidden; }
+.score-bar span { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--yellow), var(--red-blob)); }
+.section-card { border-radius: 30px; padding: 24px; }
+#feed.section-card { border-radius: 36px; padding: 28px; }
+.feed-item { background: #fff; border-radius: 20px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+
+/* ---------- vonis ---------- */
+.badge-v { display: inline-block; align-self: flex-start; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+.v-berbahaya { background: var(--red); color: #fff; }
+.v-mencurigakan { background: var(--yellow); color: var(--ink); }
+.v-aman { background: var(--blue); color: #fff; }
+.v-tidak_diketahui { background: #D9D9DE; color: var(--ink); }
+.text-v-berbahaya { color: var(--red); }
+.text-v-mencurigakan { color: #8A5A00; }
+.text-v-aman { color: var(--blue); }
+.stamp { padding: 8px 18px; border-radius: 999px; font-family: 'Shojumaru', serif; font-size: 18px; letter-spacing: .06em; transform: rotate(-2deg); display: inline-block; }
+
+/* ---------- karakter ---------- */
+.char-wrap { position: relative; max-width: 380px; }
+@media (max-width: 575.98px) { .char-wrap { margin: 10px 26px 30px !important; } .char-dot-yellow { width: 140px; height: 140px; right: -20px; } }
+.char-dot { position: absolute; border-radius: 50%; }
+.char-dot-yellow { top: -26px; right: -30px; width: 200px; height: 200px; background: var(--yellow); }
+.char-dot-blue { bottom: 40px; left: -34px; width: 120px; height: 120px; background: var(--blue-blob); opacity: .9; }
+.char-slot, .char-img { position: relative; width: 100%; aspect-ratio: 4 / 5; border-radius: 32px; }
+.char-slot { background: rgba(47,127,216,.12); border: 2px dashed rgba(47,127,216,.45); display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 600; color: #2A5E9E; padding: 20px; }
+.char-img { object-fit: cover; }
+.corner { position: absolute; width: 26px; height: 26px; border: 0 solid var(--ink); }
+.corner.tl { top: -10px; left: -10px; border-top-width: 3px; border-left-width: 3px; }
+.corner.tr { top: -10px; right: -10px; border-top-width: 3px; border-right-width: 3px; }
+.corner.bl { bottom: -10px; left: -10px; border-bottom-width: 3px; border-left-width: 3px; }
+.corner.br { bottom: -10px; right: -10px; border-bottom-width: 3px; border-right-width: 3px; }
+.char-vertical { position: absolute; top: 20px; right: -6px; writing-mode: vertical-rl; font-family: 'Shojumaru', serif; font-size: 15px; letter-spacing: .3em; background: rgba(255,255,255,.85); padding: 12px 6px; border-radius: 999px; }
+.lock-tag { position: absolute; left: -24px; bottom: -18px; border-radius: 20px; padding: 10px 14px; display: flex; align-items: center; gap: 10px; max-width: 260px; }
+.lock-dot { width: 10px; height: 10px; flex: none; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 4px rgba(192,38,31,.18); }
+.lock-label { font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: .08em; }
+
+/* ---------- pita ---------- */
+.ribbon {
+  margin: 34px -60px; transform: rotate(-2deg); background: var(--ink); color: var(--yellow);
+  padding: 14px 0; white-space: nowrap; overflow: hidden; text-align: center;
+  font-family: 'Shojumaru', serif; font-size: 20px; letter-spacing: .08em;
+}
+
+/* ---------- hasil ---------- */
+.ring { position: relative; width: 190px; height: 190px; flex: none; }
+.ring-text { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.ring-num { font-size: 54px; line-height: 1; }
+.ioc-title { font-size: clamp(20px, 3vw, 32px); font-weight: 500; }
+.steps { padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 15px; line-height: 1.6; }
+.cmd { background: var(--ink); color: #FFD66E; border-radius: 20px; padding: 16px 20px; font-family: 'JetBrains Mono', monospace; font-size: 14px; white-space: pre-wrap; word-break: break-all; }
+
+/* ---------- tabel ---------- */
+.snipe-table { --bs-table-bg: #fff; border-radius: 18px; overflow: hidden; }
+.snipe-table thead th { background: #F6F6F8; color: var(--muted); font-size: 12px; font-weight: 600; border-bottom-color: #E6E6EA; }
+.snipe-table th, .snipe-table td { padding: 13px 16px; border-bottom-color: #E6E6EA; }
+.snipe-table tbody tr:last-child > * { border-bottom: 0; }
+
+/* ---------- cetak (Unduh PDF) ---------- */
+@media print {
+  .bg-art, .rail, header, footer, .no-print, .ribbon { display: none !important; }
+  body { background: #fff; }
+  .glass, .glass-soft { background: #fff; box-shadow: none; backdrop-filter: none; border: 1px solid #ddd; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pill-lift, .card-lift, .rail-btn { transition: none; }
+}
