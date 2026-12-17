@@ -4,6 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}SNIPE{% endblock %} · SNIPE</title>
+  <link rel="icon" href="{{ url_for('static', filename='img/' ~ FAVICON) }}">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/' ~ FAVICON) }}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Shojumaru&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
@@ -63,12 +65,15 @@
 
     {% block after_shell %}{% endblock %}
 
-    <footer class="d-flex flex-wrap justify-content-between align-items-end gap-3 px-2 pt-4">
-      <div class="d-flex flex-column gap-1">
-        <span class="font-jp-display fs-5">SNIPE <span class="brand-kana">スナイプ</span></span>
-        <span class="small">© 2026 · Dibuat oleh <strong>Dimas Ramadani</strong></span>
-      </div>
-      <span class="small text-body-secondary">Data dari AbuseIPDB, VirusTotal, AlienVault OTX, dan abuse.ch</span>
+    <footer class="credit">
+      <span class="tag mb-0">制作 ・ DIBUAT OLEH</span>
+      <p class="credit-team">Tim <mark class="stabilo">MC Anime Nyawit</mark></p>
+      <span class="credit-pill">Oprec Cyber Rangers</span>
+      <span class="credit-line" aria-hidden="true"></span>
+      <p class="credit-meta">
+        <span class="font-jp-display">SNIPE</span> <span class="brand-kana">スナイプ</span> · © 2026<br>
+        Data dari AbuseIPDB, VirusTotal, AlienVault OTX, dan abuse.ch
+      </p>
     </footer>
   </div>
 

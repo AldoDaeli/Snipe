@@ -61,6 +61,9 @@ def _cari_karakter():
 
 
 KARAKTER = _cari_karakter()
+
+# Ikon di tab browser: public/static/img/favicon.png (bisa diganti lewat env FAVICON)
+FAVICON = Path(os.getenv("FAVICON", "favicon.png")).name
 KARAKTER_VIDEO = bool(KARAKTER and KARAKTER.lower().endswith((".mp4", ".webm")))
 TOKEN_RE = re.compile(r"^[A-Za-z0-9_-]{12,32}$")  # 12 karakter (baru) atau 32 (lama)
 VERDICTS = ("berbahaya", "mencurigakan", "aman", "tidak_diketahui")
@@ -107,6 +110,7 @@ def globals_():
         "status_sumber": scoring.status_sumber,
         "KARAKTER": KARAKTER,
         "KARAKTER_VIDEO": KARAKTER_VIDEO,
+        "FAVICON": FAVICON,
     }
 
 
