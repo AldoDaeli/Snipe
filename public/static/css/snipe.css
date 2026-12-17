@@ -9,7 +9,7 @@
   --blue: #1F5FA8;
   --blue-blob: #2F7FD8;
   --paper: #E8E8EB;
-  --bs-body-font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --bs-body-font-family: 'Space Grotesk', system-ui, 'Yu Gothic', 'Hiragino Sans', 'Noto Sans JP', sans-serif;
   --bs-body-color: var(--ink);
   --bs-link-color-rgb: 21, 21, 21;
   --bs-link-hover-color-rgb: 31, 95, 168;
@@ -48,7 +48,7 @@ a:hover { color: var(--blue); }
 /* ---------- header ---------- */
 .brand { display: flex; align-items: baseline; gap: 10px; color: var(--ink); }
 .brand .font-jp-display { font-size: 30px; }
-.brand-kana { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 15px; font-weight: 700; color: var(--ink-2); }
+.brand-kana { font-family: 'Yu Gothic', 'Hiragino Sans', 'Noto Sans JP', sans-serif; font-size: 15px; font-weight: 700; color: var(--ink-2); }
 .search-pill { display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 18px; border-radius: 999px; background: rgba(255,255,255,.75); border: 1px solid #fff; }
 .search-pill input { border: 0; background: transparent; outline: none; width: 150px; font-size: 14px; }
 .round-btn { width: 46px; height: 46px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: rgba(255,255,255,.75); border: 1px solid #fff; color: var(--ink); font-size: 18px; }
