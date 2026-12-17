@@ -4,33 +4,24 @@
 {% block content %}
 <div class="row g-4 align-items-center">
   <section id="cek" class="col-lg-7 d-flex flex-column gap-3">
-    <span class="tag">狙撃 ・ THREAT INTEL</span>
-    <h1 class="hero-title">
+    <h1 class="hero-title reveal">
       Bidik<br>
-      <span class="ps-5 ms-lg-4"><mark class="stabilo">ancaman</mark> <span class="text-red">狙</span></span><br>
+      <span class="ps-5 ms-lg-4"><mark class="stabilo stabilo-anim">ancaman</mark></span><br>
       <span class="ps-4">sebelum kena</span>
     </h1>
-    <p class="lead-text">Tempel IP, domain, URL, atau hash. SNIPE ngecek ke banyak sumber sekaligus dan kasih satu vonis.</p>
+    <p class="lead-text reveal" style="--d: 1">Tempel IP, domain, URL, atau hash. SNIPE ngecek ke banyak sumber sekaligus dan kasih satu vonis.</p>
 
-    <form action="{{ url_for('jalankan_cek') }}" method="post" class="check-pill pill-lift">
+    <form action="{{ url_for('jalankan_cek') }}" method="post" class="check-pill pill-lift reveal" style="--d: 2">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <label for="ioc" class="visually-hidden">Indikator</label>
       <input id="ioc" name="ioc" type="text" class="font-mono" required maxlength="2048" autocomplete="off"
              placeholder="8.8.8.8, example.com, URL, atau hash" value="{{ prefill }}">
       <button type="submit" class="arrow-btn arrow-lg" aria-label="Cek sekarang"><i class="bi bi-arrow-up-right"></i></button>
     </form>
-
-    <div class="d-flex flex-wrap gap-2">
-      <span class="chip">IP · domain · URL · hash</span>
-      <span class="chip">AbuseIPDB · VirusTotal · OTX · abuse.ch</span>
-      <span class="chip">Cache 24 jam</span>
-    </div>
   </section>
 
   <div class="col-lg-5">
-    <div class="char-wrap mx-auto">
-      <span class="char-dot char-dot-yellow" aria-hidden="true"></span>
-      <span class="char-dot char-dot-blue" aria-hidden="true"></span>
+    <div class="char-wrap mx-auto reveal" style="--d: 2">
       {% if KARAKTER and KARAKTER_VIDEO %}
         <video class="char-img" autoplay muted loop playsinline preload="metadata" aria-hidden="true">
           <source src="{{ url_for('static', filename='img/' ~ KARAKTER) }}" type="video/{{ 'webm' if KARAKTER.lower().endswith('.webm') else 'mp4' }}">
@@ -42,7 +33,6 @@
       {% endif %}
       <span class="corner tl" aria-hidden="true"></span><span class="corner tr" aria-hidden="true"></span>
       <span class="corner bl" aria-hidden="true"></span><span class="corner br" aria-hidden="true"></span>
-      <span class="char-vertical" aria-hidden="true">脅威インテル</span>
       {% if terakhir %}
       <div class="glass lock-tag">
         <span class="lock-dot" aria-hidden="true"></span>
@@ -56,7 +46,7 @@
   </div>
 </div>
 
-<div class="row g-3 mt-2">
+<div class="row g-3 mt-2 reveal" style="--d: 3">
   <div class="col-md-4">
     {% if terakhir %}
     <a href="{{ url_for('hasil', token=terakhir.token) }}" class="mini-card card-lift glass-soft d-flex flex-column gap-3 text-decoration-none h-100">
@@ -93,17 +83,17 @@
 {% endblock %}
 
 {% block after_shell %}
-<div class="ribbon" aria-hidden="true">ABUSEIPDB ✦ VIRUSTOTAL ✦ ALIENVAULT OTX ✦ URLHAUS ✦ MALWAREBAZAAR ✦ ABUSEIPDB ✦ VIRUSTOTAL ✦ ALIENVAULT OTX</div>
+<div class="ribbon" aria-hidden="true"><div class="ribbon-track"><span>ABUSEIPDB ✦ VIRUSTOTAL ✦ ALIENVAULT OTX ✦ URLHAUS ✦ MALWAREBAZAAR ✦&nbsp;</span><span>ABUSEIPDB ✦ VIRUSTOTAL ✦ ALIENVAULT OTX ✦ URLHAUS ✦ MALWAREBAZAAR ✦&nbsp;</span></div></div>
 
 <section id="feed" class="glass section-card">
   <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
     <div><span class="tag">速報</span><h2 class="section-title mb-0">Feed ancaman</h2></div>
-    <span class="small fw-semibold text-body-secondary">Dari URLhaus, diperbarui tiap jam</span>
+    <a href="https://urlhaus.abuse.ch/browse/" target="_blank" rel="noopener noreferrer" class="small fw-semibold">Lihat semua di URLhaus <i class="bi bi-arrow-up-right"></i></a>
   </div>
   {% if feed %}
   <div class="row g-3">
-    {% for f in feed %}
-    <div class="col-md-6 col-xl-4">
+    {% for f in feed[:3] %}
+    <div class="col-md-4">
       <div class="feed-item card-lift h-100">
         <span class="font-mono small text-break">{{ f.url | defang }}</span>
         <div class="d-flex justify-content-between align-items-center gap-2">

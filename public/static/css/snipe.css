@@ -28,10 +28,8 @@ a:hover { color: var(--blue); }
 /* ---------- latar ---------- */
 .bg-art { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
 .blob { position: absolute; display: block; }
-.blob-red { top: -140px; left: -160px; width: 520px; height: 520px; background: var(--red-blob); border-radius: 46% 54% 60% 40% / 50% 42% 58% 50%; }
-.blob-yellow { top: 40px; right: -120px; width: 420px; height: 300px; background: var(--yellow); border-radius: 60% 40% 45% 55% / 55% 60% 40% 45%; }
-.blob-yellow-2 { bottom: 18%; left: -110px; width: 320px; height: 320px; background: var(--yellow); border-radius: 50%; }
-.blob-blue { bottom: -140px; right: -90px; width: 560px; height: 380px; background: var(--blue-blob); border-radius: 55% 45% 40% 60% / 60% 50% 50% 40%; }
+.blob-red { top: -160px; left: -180px; width: 520px; height: 520px; background: var(--red-blob); border-radius: 46% 54% 60% 40% / 50% 42% 58% 50%; opacity: .72; }
+.blob-blue { bottom: -160px; right: -110px; width: 560px; height: 400px; background: var(--blue-blob); border-radius: 55% 45% 40% 60% / 60% 50% 50% 40%; opacity: .72; }
 
 /* ---------- kaca ---------- */
 .glass {
@@ -122,10 +120,7 @@ a:hover { color: var(--blue); }
 
 /* ---------- karakter ---------- */
 .char-wrap { position: relative; max-width: 380px; }
-@media (max-width: 575.98px) { .char-wrap { margin: 10px 26px 30px !important; } .char-dot-yellow { width: 140px; height: 140px; right: -20px; } }
-.char-dot { position: absolute; border-radius: 50%; }
-.char-dot-yellow { top: -26px; right: -30px; width: 200px; height: 200px; background: var(--yellow); }
-.char-dot-blue { bottom: 40px; left: -34px; width: 120px; height: 120px; background: var(--blue-blob); opacity: .9; }
+@media (max-width: 575.98px) { .char-wrap { margin: 10px 26px 30px !important; } }
 .char-slot, .char-img { position: relative; width: 100%; aspect-ratio: 4 / 5; border-radius: 32px; }
 .char-slot { background: rgba(47,127,216,.12); border: 2px dashed rgba(47,127,216,.45); display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 600; color: #2A5E9E; padding: 20px; }
 .char-img { object-fit: cover; }
@@ -134,17 +129,18 @@ a:hover { color: var(--blue); }
 .corner.tr { top: -10px; right: -10px; border-top-width: 3px; border-right-width: 3px; }
 .corner.bl { bottom: -10px; left: -10px; border-bottom-width: 3px; border-left-width: 3px; }
 .corner.br { bottom: -10px; right: -10px; border-bottom-width: 3px; border-right-width: 3px; }
-.char-vertical { position: absolute; top: 20px; right: -6px; writing-mode: vertical-rl; font-family: 'Shojumaru', serif; font-size: 15px; letter-spacing: .3em; background: rgba(255,255,255,.85); padding: 12px 6px; border-radius: 999px; }
-.lock-tag { position: absolute; left: -24px; bottom: -18px; border-radius: 20px; padding: 10px 14px; display: flex; align-items: center; gap: 10px; max-width: 260px; }
+.lock-tag { position: absolute; z-index: 1; left: -24px; bottom: -22px; background: rgba(255,255,255,.88) !important; border-radius: 20px; padding: 10px 14px; display: flex; align-items: center; gap: 10px; max-width: 260px; }
 .lock-dot { width: 10px; height: 10px; flex: none; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 4px rgba(192,38,31,.18); }
 .lock-label { font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: .08em; }
 
 /* ---------- pita ---------- */
 .ribbon {
   margin: 34px -60px; transform: rotate(-2deg); background: var(--ink); color: var(--yellow);
-  padding: 14px 0; white-space: nowrap; overflow: hidden; text-align: center;
+  padding: 14px 0; overflow: hidden; white-space: nowrap;
   font-family: 'Shojumaru', serif; font-size: 20px; letter-spacing: .08em;
 }
+.ribbon-track { display: inline-flex; }
+.ribbon-track span { flex: none; }
 
 /* ---------- hasil ---------- */
 .ring { position: relative; width: 190px; height: 190px; flex: none; }
@@ -170,6 +166,52 @@ a:hover { color: var(--blue); }
   .glass, .glass-soft { background: #fff; box-shadow: none; backdrop-filter: none; border: 1px solid #ddd; }
 }
 
+/* ---------- animasi halus ---------- */
+.arrow-btn i { transition: transform .25s ease; }
+.check-pill:focus-within { box-shadow: 0 0 0 4px rgba(255,197,61,.45), 0 6px 16px rgba(21,21,21,.07); }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* muncul pelan dari bawah, berurutan */
+  .reveal { animation: reveal .6s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--d, 0) * 90ms); }
+  @keyframes reveal { from { opacity: 0; transform: translateY(14px); } }
+
+  /* stabilo tergores dari kiri */
+  .stabilo-anim { background-size: 0% 100%; background-repeat: no-repeat; animation: stabilo .7s .45s ease-out forwards; }
+  @keyframes stabilo { to { background-size: 100% 100%; } }
+
+  /* blob melayang pelan */
+  .blob-red { animation: drift 18s ease-in-out infinite alternate; }
+  .blob-blue { animation: drift 22s ease-in-out infinite alternate-reverse; }
+  @keyframes drift { to { transform: translate(24px, 18px) rotate(6deg); } }
+
+  /* sudut bidikan "mengunci" target */
+  .corner { animation: lock 3.2s ease-in-out infinite; }
+  .corner.tl { --x: 6px; --y: 6px; } .corner.tr { --x: -6px; --y: 6px; }
+  .corner.bl { --x: 6px; --y: -6px; } .corner.br { --x: -6px; --y: -6px; }
+  @keyframes lock { 0%, 70%, 100% { transform: none; } 82% { transform: translate(var(--x), var(--y)); } }
+
+  /* titik merah berdenyut */
+  .lock-dot { animation: ping 2s ease-out infinite; }
+  @keyframes ping { 0% { box-shadow: 0 0 0 0 rgba(192,38,31,.45); } 100% { box-shadow: 0 0 0 10px rgba(192,38,31,0); } }
+
+  /* pita berjalan */
+  .ribbon-track { animation: marquee 40s linear infinite; }
+  @keyframes marquee { to { transform: translateX(-50%); } }
+
+  /* panah sedikit maju saat hover */
+  a:hover .arrow-btn i, button:hover .arrow-btn i, .arrow-btn:hover i { transform: translate(2px, -2px); }
+
+  /* bar skor & lingkaran skor terisi */
+  .score-bar span { animation: fill 1s .3s cubic-bezier(.2,.7,.2,1) both; }
+  @keyframes fill { from { width: 0; } }
+  .ring-fill { animation: ring 1.1s .2s cubic-bezier(.2,.7,.2,1) both; }
+  @keyframes ring { from { stroke-dashoffset: var(--keliling); } }
+
+  /* stempel vonis */
+  .stamp-anim { animation: stamp .45s .9s cubic-bezier(.3,1.6,.5,1) both; }
+  @keyframes stamp { from { opacity: 0; transform: rotate(-2deg) scale(1.6); } }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .pill-lift, .card-lift, .rail-btn { transition: none; }
+  .pill-lift, .card-lift, .rail-btn, .arrow-btn i { transition: none; }
 }
