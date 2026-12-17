@@ -55,7 +55,7 @@ def cached_result(ioc_type, value):
 
 def save_check(owner, ioc_type, value, score, verdict, results, cached=False):
     """Simpan hasil cek. Kembalikan token acak untuk alamat halaman Hasil."""
-    token = secrets.token_hex(16)
+    token = secrets.token_urlsafe(9)  # 12 karakter, 72 bit acak: pendek tapi tidak bisa ditebak
     conn().execute(
         """INSERT INTO checks (owner, token, ioc_type, ioc_value, score, verdict, results, cached)
            VALUES (%s, %s, %s, %s, %s, %s, %s, %s)""",

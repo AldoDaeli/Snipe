@@ -62,7 +62,7 @@ def _cari_karakter():
 
 KARAKTER = _cari_karakter()
 KARAKTER_VIDEO = bool(KARAKTER and KARAKTER.lower().endswith((".mp4", ".webm")))
-TOKEN_RE = re.compile(r"^[a-f0-9]{32}$")
+TOKEN_RE = re.compile(r"^[A-Za-z0-9_-]{12,32}$")  # 12 karakter (baru) atau 32 (lama)
 VERDICTS = ("berbahaya", "mencurigakan", "aman", "tidak_diketahui")
 PER_PAGE = 20
 
@@ -132,9 +132,10 @@ def _feed():
     items = db.get_feed()
     if items is None:
         items = sources.recent_feed(6)
-        if items:
-            db.save_feed(items)
-    return items or []
+        # Simpan juga hasil kosong, supaya kalau URLhaus lambat atau gagal,
+        # halaman berikutnya tidak menunggu API lagi sampai cache habis
+        db.save_feed(items)
+    return items
 
 
 @app.get("/")
@@ -184,7 +185,7 @@ def terlalu_sering(_e):
 # ---------- halaman 2: Hasil ----------
 @app.get("/hasil/<token>")
 def hasil(token):
-    # Token 128-bit acak: tidak bisa ditebak, tapi tetap bisa dibagikan lewat link
+    # Token acak: tidak bisa ditebak, tapi tetap bisa dibagikan lewat link
     if not TOKEN_RE.match(token):
         abort(404)
     c = db.get_check(token)

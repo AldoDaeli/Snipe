@@ -228,7 +228,7 @@ def recent_feed(limit=6):
         r = requests.get(
             f"https://urlhaus-api.abuse.ch/v1/urls/recent/limit/{int(limit)}/",
             headers={**UA, "Auth-Key": key},
-            timeout=TIMEOUT,
+            timeout=5,  # feed cuma pelengkap, jangan bikin halaman Cek lama
         )
         r.raise_for_status()
         items = r.json().get("urls", [])
